@@ -221,7 +221,7 @@ function SearchResult() {
           </Button>
         }
       />
-      <CardContent>
+      <CardContent sx={{ p: '24px !important' }}>
         <DxAGgridTable
           columnDefs={colDefs}
           serverSideDatasource={datasource}

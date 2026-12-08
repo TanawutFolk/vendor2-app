@@ -434,6 +434,7 @@ function SearchResult() {
               startIcon={isExporting ? <CircularProgress size={16} /> : <FileDownloadIcon />}
               onClick={e => setAnchorEl(e.currentTarget)}
               disabled={isExporting}
+              size='small'
               sx={{ borderRadius: '20px' }}
             >
               {isExporting ? 'Exporting...' : 'Export to Excel'}
@@ -455,12 +456,11 @@ function SearchResult() {
           </>
         }
       />
-      <CardContent>
+      <CardContent sx={{ p: '24px !important' }}>
         <DxAGgridTable
           columnDefs={columnDefs}
           serverSideDatasource={datasource}
           height={600}
-          boxSx={{ p: 2 }}
           context={{
             onEditClick: handleEditClick,
             onRegisterClick: handleRegisterClick,

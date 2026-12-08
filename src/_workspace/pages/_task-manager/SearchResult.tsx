@@ -204,12 +204,11 @@ function SearchResult() {
   return (
     <Card>
       <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} />
-      <CardContent>
+      <CardContent sx={{ p: '24px !important' }}>
         <DxAGgridTable
           columnDefs={colDefs}
           serverSideDatasource={datasource}
           height={650}
-          boxSx={{ p: 2 }}
           overlayNoRowsTemplate='<span class="ag-overlay-no-rows-center">No task queue found</span>'
           getRowId={(params: GetRowIdParams<TaskQueueRow>) => {
             return String(params.data.REQUEST_REGISTER_VENDOR_ID || 0)

@@ -376,7 +376,7 @@ function SearchResult() {
           titleTypographyProps={{ variant: 'h5' }}
           action={
             <Button
-              size='medium'
+              size='small'
               variant='contained'
               color='warning'
               startIcon={<i className='tabler-alert-circle' style={{ fontSize: 16 }} />}
@@ -384,8 +384,8 @@ function SearchResult() {
                 <Box
                   component='span'
                   sx={{
-                    minWidth: 22,
-                    height: 22,
+                    minWidth: 18,
+                    height: 18,
                     px: 1,
                     borderRadius: '999px',
                     display: 'inline-flex',
@@ -393,7 +393,7 @@ function SearchResult() {
                     justifyContent: 'center',
                     bgcolor: 'common.white',
                     color: 'warning.main',
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: 700
                   }}
                 >
