@@ -227,6 +227,9 @@ export interface DetailPanelProps {
   onReject: (rejectActionLabel: string, actionCode?: Extract<WorkflowActionCode, 'DISAGREE' | 'REJECT'>) => void
   onEmailSent: (data?: RegisterRequestRow) => void
   onCompleted?: () => void
+  // True while the latest detail is being re-read: the shown data may be out of date, so the
+  // workflow buttons are held back until it arrives.
+  isRefreshing?: boolean
 }
 
 // Result of verifying the Account-entered Vendor Code against PRONES (only the code is checked; the name is display only)

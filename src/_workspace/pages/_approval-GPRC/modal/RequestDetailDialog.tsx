@@ -234,7 +234,10 @@ export default function RequestDetailDialog({
   const { approvalStepStatusIds } = useWorkflowIdentity()
   const detailQuery = useQuery({
     ...requestDetailQueryOptions(requestId ?? 0),
-    enabled: open && !!requestId
+    enabled: open && !!requestId,
+    // Shared with the approval pages and Request Register, and GPR C actions don't clear it,
+    // so re-read it on every open instead of trusting a copy up to 30 s old.
+    staleTime: 0
   })
   const detail = (detailQuery.data ?? null) as Record<string, unknown> | null
   const fallback = fallbackRow || null
@@ -259,7 +262,8 @@ export default function RequestDetailDialog({
       return payload.ResultOnDb as { steps?: unknown } | null
     },
     enabled: open && !!requestId,
-    staleTime: 30_000
+    // GPR C approvals don't clear this copy either: re-read it on every open so the sub-flow statuses are current.
+    staleTime: 0
   })
 
   useEffect(() => {

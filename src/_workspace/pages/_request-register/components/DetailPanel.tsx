@@ -116,7 +116,14 @@ const renderGprBFilePreview = (fileName: string) => {
   )
 }
 
-const DetailPanel = ({ data: rawData, onApprove, onReject, onEmailSent, onCompleted }: DetailPanelProps) => {
+const DetailPanel = ({
+  data: rawData,
+  onApprove,
+  onReject,
+  onEmailSent,
+  onCompleted,
+  isRefreshing = false
+}: DetailPanelProps) => {
   const data = rawData || {}
   const [fileDialogOpen, setFileDialogOpen] = useState(false)
   const [allowApproveBypass, setAllowApproveBypass] = useState(false)
@@ -941,7 +948,16 @@ const DetailPanel = ({ data: rawData, onApprove, onReject, onEmailSent, onComple
 
       {/* Approve / Reject Buttons (for normal approval steps only, not Account step) */}
 
-      {isActionable && !isCurrentAccountStep && (
+      {isRefreshing && (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mt: 2, py: 1.5 }}>
+          <CircularProgress size={18} />
+          <Typography variant='body2' color='text.secondary'>
+            Loading the latest request status...
+          </Typography>
+        </Box>
+      )}
+
+      {!isRefreshing && isActionable && !isCurrentAccountStep && (
         <Box sx={{ display: 'flex', gap: 2, mt: 2, flexWrap: 'wrap' }}>
           {/* PIC post-vendor step: buttons determined by GPR evaluation */}
           {gprWorkflow.isPicPostVendorStep && (

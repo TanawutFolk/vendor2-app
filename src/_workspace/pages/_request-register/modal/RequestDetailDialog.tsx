@@ -37,7 +37,11 @@ interface RequestDetailDialogProps {
 export default function RequestDetailDialog({ open, requestId, context, onClose }: RequestDetailDialogProps) {
   const detailQuery = useQuery({
     ...requestDetailQueryOptions(requestId ?? 0),
-    enabled: open && !!requestId
+    enabled: open && !!requestId,
+    // The same request detail is cached by every approval page, Request History and GPR C. Some of them
+    // change the workflow without clearing that copy, so re-read it on every open instead of trusting
+    // a copy up to 30 s old.
+    staleTime: 0
   })
   const detailData = (detailQuery.data ?? null) as RegisterRequestRow | null
 
@@ -90,6 +94,7 @@ export default function RequestDetailDialog({ open, requestId, context, onClose 
               onReject={(actionLabel, actionCode) => context.onReject(detailData, actionLabel, actionCode)}
               onEmailSent={data => context.onEmailSent(data || detailData)}
               onCompleted={context.onCompleted}
+              isRefreshing={detailQuery.isFetching}
             />
           )
         )}

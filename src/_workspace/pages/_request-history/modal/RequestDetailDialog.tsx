@@ -24,7 +24,9 @@ interface RequestDetailDialogProps {
 export default function RequestDetailDialog({ open, requestId, onClose }: RequestDetailDialogProps) {
   const detailQuery = useQuery({
     ...requestDetailQueryOptions(requestId ?? 0),
-    enabled: open && !!requestId
+    enabled: open && !!requestId,
+    // Shared with the approval pages, so re-read it on every open to show the current workflow status.
+    staleTime: 0
   })
 
   return (
