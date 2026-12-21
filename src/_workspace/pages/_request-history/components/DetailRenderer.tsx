@@ -209,7 +209,7 @@ const DetailRenderer = ({ data }: { data: any }) => {
             <DetailCard>
               <Grid container spacing={4}>
                 <Grid item xs={12} md={6}>
-                  <ReadOnlyField label='Company Name' value={data.COMPANY_NAME} />
+                  <ReadOnlyField label='Vendor Name' value={data.COMPANY_NAME} />
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <ReadOnlyField label='Vendor Type' value={data.VENDOR_TYPE_NAME} />

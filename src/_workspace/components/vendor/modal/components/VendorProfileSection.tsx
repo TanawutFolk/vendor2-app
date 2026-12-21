@@ -59,7 +59,7 @@ const VendorProfileSection = ({
                 <CustomTextField
                   {...field}
                   fullWidth
-                  label='Company Name'
+                  label='Vendor Name'
                   error={!!errors.company_name}
                   helperText={errors.company_name?.message}
                   disabled={editingMode === 'view'}

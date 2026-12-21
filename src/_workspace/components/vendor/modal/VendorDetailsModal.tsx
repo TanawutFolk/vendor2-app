@@ -155,7 +155,7 @@ const VendorDetailsModal = ({ open, onClose, data, loading = false, errorMessage
               <DetailCard>
                 <Grid container spacing={4}>
                   <Grid item xs={12} md={6}>
-                    <ReadOnlyField label='Company Name' value={companyName} />
+                    <ReadOnlyField label='Vendor Name' value={companyName} />
                   </Grid>
                   <Grid item xs={12} md={6}>
                     <ReadOnlyField label='Vendor Type' value={vendorTypeName} />

@@ -76,11 +76,11 @@ export const validationSchemaPage = z
     // Check Section (Required for duplicate check: company_name, province, postal_code)
     company_name: z
       .string({
-        required_error: requiredFieldMessage({ fieldName: 'Company Name' }),
-        invalid_type_error: typeFieldMessage({ fieldName: 'Company Name', typeName: 'String' })
+        required_error: requiredFieldMessage({ fieldName: 'Vendor Name' }),
+        invalid_type_error: typeFieldMessage({ fieldName: 'Vendor Name', typeName: 'String' })
       })
-      .min(3, minLengthFieldMessage({ fieldName: 'Company Name', minLength: 3 }))
-      .max(200, maxLengthFieldMessage({ fieldName: 'Company Name', maxLength: 200 })),
+      .min(3, minLengthFieldMessage({ fieldName: 'Vendor Name', minLength: 3 }))
+      .max(200, maxLengthFieldMessage({ fieldName: 'Vendor Name', maxLength: 200 })),
     province: z
       .string({
         invalid_type_error: typeFieldMessage({ fieldName: 'Province', typeName: 'String' })

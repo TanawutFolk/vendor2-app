@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const editVendorSchema = z
   .object({
-    company_name: z.string().min(3, 'Company Name is required at least 3 characters'),
+    company_name: z.string().min(3, 'Vendor Name is required at least 3 characters'),
     vendor_type_id: z.preprocess(
       val => (val === '' || val === null || val === undefined ? null : Number(val)),
       z.number().nullable().optional()

@@ -197,8 +197,8 @@ export const SectionCheck = ({ onVerifyChange, isVerified }: SectionCheckProps) 
               <CustomTextField
                 {...field}
                 fullWidth
-                label='Company Name'
-                placeholder='Enter company name...'
+                label='Vendor Name'
+                placeholder='Enter vendor name...'
                 autoComplete='off'
                 disabled={isVerified}
                 {...(errors.company_name && { error: true, helperText: errors.company_name.message })}
@@ -474,8 +474,8 @@ export const SectionProfile = ({ isDisabled }: SectionDisabledProps) => {
               <CustomTextField
                 {...field}
                 fullWidth
-                label='Company Name'
-                placeholder='Enter company name...'
+                label='Vendor Name'
+                placeholder='Enter vendor name...'
                 autoComplete='off'
                 disabled={true}
                 {...(errors.company_name && { error: true, helperText: errors.company_name.message })}
