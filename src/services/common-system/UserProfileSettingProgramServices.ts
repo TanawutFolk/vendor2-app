@@ -10,6 +10,23 @@ export default class UserProfileSettingProgramServices {
     })
   }
 
+  // Remembers the user group picked for this application (same endpoints as the Masterdata template).
+  static createUserGroupApplication(dataItem: object) {
+    return axiosRequest_CommonSystem({
+      url: `${UserProfileSettingProgramAPI.API_ROOT_URL}/createUserGroupApplication`,
+      method: 'POST',
+      data: dataItem
+    })
+  }
+
+  static getUserGroupByUserIdAndApplicationId(params: { USER_ID: string; APPLICATION_ID: string }) {
+    return axiosRequest_CommonSystem({
+      url: `${UserProfileSettingProgramAPI.API_ROOT_URL}/getUserGroupByUserIdAndApplicationId`,
+      params: { data: JSON.stringify(params) },
+      method: 'GET'
+    })
+  }
+
   static search(params: string) {
     return axiosRequest_CommonSystem({
       url: `${UserProfileSettingProgramAPI.API_ROOT_URL}/search`,

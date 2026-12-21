@@ -17,4 +17,13 @@ export default class MenuService {
       method: 'GET'
     })
   }
+
+  // The user's groups in one application (USER_NAME + APPLICATION_ID) - for the user group picker.
+  static getUserGroupByUsernameAndApplication(params: { USER_NAME: string; APPLICATION_ID: string }) {
+    return axiosRequest_SecurityCenterSystem({
+      url: `${MenuAPI.API_ROOT_URL}/getUserGroupByUsernameAndApplication`,
+      params: { data: JSON.stringify(params) },
+      method: 'GET'
+    })
+  }
 }

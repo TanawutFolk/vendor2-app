@@ -32,6 +32,7 @@ import { useGetMenuMergeUserGroupByUserNameAndApplicationId } from '@/libs/react
 import { VerticalMenuDataType } from '@/types/menuTypes'
 import { MenuI } from '@/types/security-center-system/MenuTypes'
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
+import { useSelectedUserGroup } from '@/libs/user-group/useSelectedUserGroup'
 import menuData from '@_workspace/navigation/verticalMenuData'
 import { useEffect, useState } from 'react'
 
@@ -51,15 +52,13 @@ const RenderExpandIcon = ({ open, transitionDuration }: RenderExpandIconProps) =
   </StyledVerticalNavExpandIcon>
 )
 
-const getUrlParamSearch = () => {
-  let params = ``
-
-  params += `"APPLICATION_ID": "${import.meta.env.VITE_APPLICATION_ID}"`
-  params += `, "USER_NAME":"${getUserData().USER_NAME}"`
-  params = `{${params}}`
-
-  return params
-}
+// The security center filters the menu by USER_GROUP_NAME; 'Merge Menu' (or no name) merges all the user's groups.
+const getUrlParamSearch = (userGroupName: string) =>
+  JSON.stringify({
+    APPLICATION_ID: `${import.meta.env.VITE_APPLICATION_ID}`,
+    USER_NAME: `${getUserData().USER_NAME}`,
+    USER_GROUP_NAME: userGroupName
+  })
 
 export interface PermissionInterface {
   header?: string
@@ -85,8 +84,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
   // States
   const [sidebarMenuData, setSidebarMenuData] = useState<MenuI[]>([])
-  const { data, isSuccess, isLoading } = useGetMenuMergeUserGroupByUserNameAndApplicationId(getUrlParamSearch(), true)
+  const selectedUserGroup = useSelectedUserGroup()
+  const { data, isSuccess, isLoading } = useGetMenuMergeUserGroupByUserNameAndApplicationId(
+    getUrlParamSearch(selectedUserGroup),
+    true
+  )
 
+  // Depends on data too: switching to a group whose menu is already cached keeps isSuccess true.
   useEffect(() => {
     if (isSuccess) {
       setSidebarMenuData(data?.data?.ResultOnDb)
@@ -96,7 +100,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
       setSidebarMenuData([])
       //setMenuInCookies([])
     }
-  }, [isSuccess])
+  }, [isSuccess, data])
 
   // get Menu from Permission
   const menu: VerticalMenuDataType[] = []
