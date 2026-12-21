@@ -238,10 +238,12 @@ export interface VendorCodeCheckI {
   PRONES_VENDOR_NAME: string
 }
 
-// Next Vendor Code suggested from PRONES (prefix + name letters + running number of the first letter)
+// Vendor Code found in PRONES for the request's vendor (matched by company name; Account keys PRONES first)
 export interface VendorCodeGenerateI {
   VENDOR_CODE: string
-  LAST_VENDOR_CODE: string
+  PRONES_VENDOR_NAME: string
+  // Other PRONES codes with the same name (PRONES can hold the same vendor twice)
+  OTHER_CODES?: string[]
 }
 
 export interface GprPdfDocumentProps {

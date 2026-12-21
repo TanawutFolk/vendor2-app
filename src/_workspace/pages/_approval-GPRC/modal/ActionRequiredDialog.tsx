@@ -189,6 +189,7 @@ export default function ActionRequiredDialog({
     actionRequiredMutation.mutate({
       REQUEST_REGISTER_VENDOR_ID: requestId,
       ACTION_BY: actionBy,
+      PIC_EMPCODE: String(picEmpcode || '').trim(),
       PIC_NAME: picName.trim(),
       PIC_EMAIL: picEmail.trim(),
       REQUIRED_DETAIL: formData.required_detail.trim(),
@@ -199,8 +200,9 @@ export default function ActionRequiredDialog({
   return (
     <Dialog
       open={open}
-      maxWidth='sm'
+      maxWidth={false}
       fullWidth
+      PaperProps={{ sx: { maxWidth: 840 } }}
      TransitionComponent={Transition}
       keepMounted
       onClose={(_event, reason) => {
@@ -240,8 +242,8 @@ export default function ActionRequiredDialog({
             </Typography>
           </Box>
 
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+          <Grid container spacing={2} columns={{ xs: 12, md: 14 }}>
+            <Grid item xs={12} md={3}>
               <CustomTextField
                 fullWidth
                 label='Requester PIC EmpCode'
@@ -258,10 +260,10 @@ export default function ActionRequiredDialog({
                 })}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={5}>
               <CustomTextField fullWidth label='Requester PIC Name' value={picName} disabled />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={6}>
               <CustomTextField fullWidth label='Requester PIC Email' value={picEmail} disabled />
             </Grid>
           </Grid>

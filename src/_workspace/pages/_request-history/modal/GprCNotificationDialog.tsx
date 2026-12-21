@@ -653,8 +653,8 @@ export default function GprCNotificationDialog({ open, rowData, onClose, onSaved
       maxWidth={false}
       PaperProps={{
         sx: {
-          width: { xs: 'calc(100% - 32px)', sm: 860 },
-          maxWidth: 860,
+          width: { xs: 'calc(100% - 32px)', sm: 'min(1120px, calc(100% - 32px))' },
+          maxWidth: 1120,
           bgcolor: 'background.default',
           top: { sm: 30 },
           m: { xs: 2, sm: 0 }

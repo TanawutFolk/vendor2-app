@@ -150,8 +150,8 @@ const CompanyInfoSection = React.memo(() => {
           <Grid item xs={12}>
             <CustomTextField
               fullWidth
-              label='Company Name'
-              placeholder='Enter company name...'
+              label='Vendor Name'
+              placeholder='Enter vendor name...'
               {...register('company_name')}
             />
           </Grid>
@@ -1261,22 +1261,23 @@ const SuggestionSection = React.memo(
     const isVendorCodeSettled = debouncedVendorCode === normalizedVendorCode
     const vendorCodeCheck = useCheckVendorCode(requestId, debouncedVendorCode, isVendorCodeReady && isVendorCodeSettled)
 
-    // Suggest the next code from PRONES. The live check then says "not found in PRONES" until Account keys the
-    // vendor into PRONES with this code; coming back to this tab re-checks it (refetch on window focus).
+    // Account keys the vendor into PRONES first; this fills the code PRONES has for this vendor (matched by name).
+    // If PRONES has no row with this name yet, the error says so and gives the latest / next free code as hints.
     const generateVendorCodeMutation = useGenerateVendorCodeMutation()
 
     const handleGenerateVendorCode = async () => {
       if (!requestId) return
 
       try {
-        const generated = await generateVendorCodeMutation.mutateAsync(requestId)
+        const found = await generateVendorCodeMutation.mutateAsync(requestId)
 
-        setValue('vendor_code_selector', generated.VENDOR_CODE, { shouldDirty: true })
+        setValue('vendor_code_selector', found.VENDOR_CODE, { shouldDirty: true })
+        const otherCodes = found.OTHER_CODES?.length ? ` PRONES also has ${found.OTHER_CODES.join(', ')} with this name.` : ''
         ToastMessageSuccess({
-          message: `Vendor Code ${generated.VENDOR_CODE} generated (last code: ${generated.LAST_VENDOR_CODE || '-'}). Create the vendor in PRONES with this code, then Save.`
+          message: `Vendor Code ${found.VENDOR_CODE} found in PRONES (${found.PRONES_VENDOR_NAME || '-'}).${otherCodes} Please check it is this vendor, then Save.`
         })
       } catch (error) {
-        ToastMessageError({ message: error instanceof Error ? error.message : 'Failed to generate Vendor Code' })
+        ToastMessageError({ message: error instanceof Error ? error.message : 'Failed to find the Vendor Code in PRONES' })
       }
     }
 
@@ -1477,11 +1478,11 @@ const SuggestionSection = React.memo(
                       ? {
                           endAdornment: (
                             <InputAdornment position='end'>
-                              <Tooltip title='Generate the next Vendor Code from PRONES'>
+                              <Tooltip title="Find this vendor's code in PRONES (by company name)">
                                 <span>
                                   <IconButton
                                     size='small'
-                                    aria-label='Generate Vendor Code'
+                                    aria-label='Find Vendor Code in PRONES'
                                     onClick={handleGenerateVendorCode}
                                     disabled={!requestId || generateVendorCodeMutation.isPending}
                                   >

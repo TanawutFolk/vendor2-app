@@ -259,7 +259,7 @@ export default function RequestDetailDialog({
         throw new Error(payload?.Message || 'Failed to load GPR C flow')
       }
 
-      return payload.ResultOnDb as { steps?: unknown } | null
+      return payload.ResultOnDb as { steps?: unknown; action_required?: unknown } | null
     },
     enabled: open && !!requestId,
     // GPR C approvals don't clear this copy either: re-read it on every open so the sub-flow statuses are current.
@@ -288,6 +288,15 @@ export default function RequestDetailDialog({
       safeParseArray<Record<string, unknown>>((gprCFlowQuery.data as { steps?: unknown } | null)?.steps)
         .filter(Boolean)
         .sort((a, b) => Number(a.STEP_ORDER || 0) - Number(b.STEP_ORDER || 0)),
+    [gprCFlowQuery.data]
+  )
+  // GPR C Action Required notifications sent in the current round (newest first). Notification only:
+  // there is no result to track, and they are cleared when the request is returned.
+  const gprCActionRequiredRows = useMemo(
+    () =>
+      safeParseArray<Record<string, unknown>>(
+        (gprCFlowQuery.data as { action_required?: unknown } | null)?.action_required
+      ).filter(Boolean),
     [gprCFlowQuery.data]
   )
   const requestNumber = getValue(detail, fallback, 'request_number', 'REQUEST_NUMBER')
@@ -411,7 +420,7 @@ export default function RequestDetailDialog({
   ]
 
   const vendorInfoItems = [
-    { label: 'Company Name', value: companyName },
+    { label: 'Vendor Name', value: companyName },
     { label: 'Vendor Type', value: getValue(detail, fallback, 'vendor_type_name', 'VENDOR_TYPE_NAME') },
     { label: 'Trade Term', value: vendorRegion },
     { label: 'FFT Vendor Code', value: getValue(detail, fallback, 'fft_vendor_code', 'FFT_VENDOR_CODE') },
@@ -719,6 +728,92 @@ export default function RequestDetailDialog({
                       </Box>
                     </Box>
                   )}
+                </Box>
+              )}
+
+              {gprCActionRequiredRows.length > 0 && (
+                <Box sx={{ mb: 3 }}>
+                  <SectionHeader
+                    icon='tabler-alert-circle'
+                    title={`GPR C Action Required (${gprCActionRequiredRows.length})`}
+                  />
+                  <Box
+                    sx={{
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      borderRadius: 1,
+                      overflowX: 'auto',
+                      bgcolor: 'background.paper'
+                    }}
+                  >
+                    <Box sx={{ minWidth: 820 }}>
+                      <Box
+                        sx={{
+                          display: 'grid',
+                          gridTemplateColumns: '1.6fr 1.6fr 2.6fr 1.2fr',
+                          px: 2,
+                          py: 1,
+                          bgcolor: 'action.hover'
+                        }}
+                      >
+                        {['Step / Requested By', 'Sent To', 'Detail', 'Sent'].map(
+                          header => (
+                            <Typography key={header} variant='caption' fontWeight={700} color='text.secondary'>
+                              {header}
+                            </Typography>
+                          )
+                        )}
+                      </Box>
+                      {gprCActionRequiredRows.map((row, index) => {
+                        const requestedBy = getValue(row, null, 'REQUESTED_BY_NAME', 'CREATE_BY')
+                        const requestedByCode = getValue(row, null, 'CREATE_BY')
+                        const picName = getValue(row, null, 'PIC_NAME')
+                        const picEmpcode = getValue(row, null, 'PIC_EMPCODE')
+
+                        return (
+                          <Box
+                            key={`${row.REQUEST_VENDOR_GPR_C_ACTION_REQUIRED_ID || index}`}
+                            sx={{
+                              display: 'grid',
+                              gridTemplateColumns: '1.6fr 1.6fr 2.6fr 1.2fr',
+                              alignItems: 'start',
+                              columnGap: 1.5,
+                              px: 2,
+                              py: 1.25,
+                              borderTop: '1px solid',
+                              borderColor: 'divider',
+                              '&:hover': { bgcolor: 'action.hover' }
+                            }}
+                          >
+                            <Box>
+                              <Typography variant='body2' fontWeight={600}>
+                                {getValue(row, null, 'STAGE_NAME', 'STAGE_CODE')}
+                              </Typography>
+                              <Typography variant='caption' color='text.secondary'>
+                                {requestedBy !== requestedByCode && requestedByCode !== '-'
+                                  ? `${requestedBy} (${requestedByCode})`
+                                  : requestedBy}
+                              </Typography>
+                            </Box>
+                            <Box>
+                              <Typography variant='body2'>{picName}</Typography>
+                              {picEmpcode !== '-' && (
+                                <Typography variant='caption' color='text.secondary'>
+                                  {picEmpcode}
+                                </Typography>
+                              )}
+                            </Box>
+                            <Typography variant='body2' color='text.secondary' sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                              {getValue(row, null, 'REQUIRED_DETAIL')}
+                            </Typography>
+                            <Typography variant='body2' color='text.secondary'>
+                              {formatDate(getValue(row, null, 'SENT_AT', 'CREATE_DATE'), true)}
+                            </Typography>
+                          </Box>
+                        )
+                      })}
+                    </Box>
+                  </Box>
                 </Box>
               )}
 

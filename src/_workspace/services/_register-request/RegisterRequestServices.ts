@@ -287,26 +287,6 @@ export default class RegisterRequestServices {
     })
   }
 
-  static gprCRecordActionResult(
-    data: Record<string, unknown>
-  ): Promise<AxiosResponse<RegisterRequestResponseI<unknown>>> {
-    return axiosRequest<RegisterRequestResponseI<unknown>>({
-      url: `${RegisterRequestAPI.API_ROOT_URL}/gpr-c/record-action-result`,
-      data,
-      method: 'POST'
-    })
-  }
-
-  static gprCActionRequiredQueue(
-    data: Record<string, unknown>
-  ): Promise<AxiosResponse<RegisterRequestResponseI<Record<string, unknown>[]>>> {
-    return axiosRequest<RegisterRequestResponseI<Record<string, unknown>[]>>({
-      url: `${RegisterRequestAPI.API_ROOT_URL}/gpr-c/action-required-queue`,
-      data,
-      method: 'POST'
-    })
-  }
-
   static resolveEmployeeProfile(data: Record<string, unknown>): Promise<
     AxiosResponse<
       RegisterRequestResponseI<{

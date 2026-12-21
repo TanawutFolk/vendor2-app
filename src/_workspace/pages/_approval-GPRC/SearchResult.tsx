@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   Box,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -29,7 +28,6 @@ import { getChipSx, getReadableStatusTone } from '@/_workspace/utils/statusChipS
 import { buildRequestStatusFilter } from '@/_workspace/utils/requestStatusFilter'
 import type { FormDataPage } from './validationSchema'
 import ActionRequiredDialog from './modal/ActionRequiredDialog'
-import ActionRequiredResultsDialog from './modal/ActionRequiredResultsDialog'
 import ConfirmActionDialog from './modal/ConfirmActionDialog'
 import RequestDetailDialog from './modal/RequestDetailDialog'
 import useDxServerSideGrid from '@/_workspace/hooks/useDxServerSideGrid'
@@ -74,16 +72,11 @@ function SearchResult() {
   const { approvalStepStatusIds } = useWorkflowIdentity()
   const user = getUserData()
   const empCode = String(user?.EMPLOYEE_CODE || '').trim()
-  const userEmail = String(user?.EMAIL || '').trim()
 
   const [selectedRow, setSelectedRow] = useState<GprCQueueRow | null>(null)
   const [actionRequiredRow, setActionRequiredRow] = useState<GprCQueueRow | null>(null)
   const [detailRow, setDetailRow] = useState<Record<string, unknown> | null>(null)
-  const [actionResultDialogOpen, setActionResultDialogOpen] = useState(false)
   const [dialogMode, setDialogMode] = useState<GprCDialogMode>('APPROVE')
-  const [actionRequiredTotalCount, setActionRequiredTotalCount] = useState(0)
-
-  const actionRequiredCountInitializedRef = useRef(false)
   const { savedGridState, handleGridReady, handleStateUpdated, refreshServerSide } = useDxServerSideGrid({
     getValues,
     setValue,
@@ -114,42 +107,9 @@ function SearchResult() {
   const detailCanRecheck = detailCanAction && detailStepCode === 'REQUESTER_APPROVER'
   const detailCanActionRequired = detailCanAction
 
-  const loadActionRequiredCount = useCallback(async () => {
-    if (!userEmail) {
-      setActionRequiredTotalCount(0)
-      return
-    }
-
-    try {
-      const response = await RegisterRequestServices.gprCActionRequiredQueue({
-        PIC_EMAIL: userEmail,
-        SEARCHFILTERS: buildSearchFilters(getValues('searchFilters')),
-        COLUMNFILTERS: [],
-        ORDER: [
-          { id: 'SENT_AT', desc: true },
-          { id: 'REQUEST_VENDOR_GPR_C_ACTION_REQUIRED_ID', desc: true }
-        ],
-        START: 0,
-        LIMIT: 1
-      })
-      const result = response.data
-      setActionRequiredTotalCount(result?.Status ? result.TotalCountOnDb || 0 : 0)
-    } catch {
-      setActionRequiredTotalCount(0)
-    }
-  }, [getValues, userEmail])
-
   const refreshAllGrids = useCallback(() => {
     refreshServerSide()
-    void loadActionRequiredCount()
-  }, [loadActionRequiredCount, refreshServerSide])
-
-  useEffect(() => {
-    if (!actionRequiredCountInitializedRef.current || isEnableFetching) {
-      actionRequiredCountInitializedRef.current = true
-      void loadActionRequiredCount()
-    }
-  }, [isEnableFetching, loadActionRequiredCount])
+  }, [refreshServerSide])
 
   const approvalDatasource = useMemo<IServerSideDatasource>(
     () => ({
@@ -374,37 +334,6 @@ function SearchResult() {
         <CardHeader
           title='Search Result'
           titleTypographyProps={{ variant: 'h5' }}
-          action={
-            <Button
-              size='small'
-              variant='contained'
-              color='warning'
-              startIcon={<i className='tabler-alert-circle' style={{ fontSize: 16 }} />}
-              endIcon={
-                <Box
-                  component='span'
-                  sx={{
-                    minWidth: 18,
-                    height: 18,
-                    px: 1,
-                    borderRadius: '999px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    bgcolor: 'common.white',
-                    color: 'warning.main',
-                    fontSize: 11,
-                    fontWeight: 700
-                  }}
-                >
-                  {actionRequiredTotalCount}
-                </Box>
-              }
-              onClick={() => setActionResultDialogOpen(true)}
-            >
-              Action Required Results
-            </Button>
-          }
         />
         <CardContent sx={{ p: '24px !important' }}>
           <DxAGgridTable
@@ -467,16 +396,6 @@ function SearchResult() {
           refreshAllGrids()
         }}
         onError={message => ToastMessageError({ title: 'Action Required', message })}
-      />
-
-      <ActionRequiredResultsDialog
-        open={actionResultDialogOpen}
-        userEmail={userEmail}
-        actionBy={empCode}
-        totalCount={actionRequiredTotalCount}
-        onCountChange={setActionRequiredTotalCount}
-        onClose={() => setActionResultDialogOpen(false)}
-        onResultSaved={refreshAllGrids}
       />
     </Stack>
   )

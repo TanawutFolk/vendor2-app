@@ -27,21 +27,4 @@ export type GprCQueueRow = {
   [key: string]: unknown
 }
 
-export type GprCActionRequiredRow = {
-  REQUEST_VENDOR_GPR_C_ACTION_REQUIRED_ID?: number
-  REQUEST_REGISTER_VENDOR_ID?: number
-  STAGE_NAME?: string
-  STAGE_CODE?: string
-  REQUIRED_DETAIL?: string
-  M_ACTION_RESULT_STATUS_ID?: number
-  RESULT_STATUS?: string
-  REQUEST_NUMBER?: string
-  REQUEST_STATUS?: string
-  M_REQUEST_STATUS_ID?: number
-  M_REQUEST_STATE_ID?: number
-  REQUEST_STATE?: string
-  COMPANY_NAME?: string
-  [key: string]: unknown
-}
-
 export type GprCDialogMode = 'APPROVE' | 'RECHECK' | 'REJECT'
