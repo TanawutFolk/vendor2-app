@@ -43,10 +43,12 @@ import ApprovalQueueServices from '@/_workspace/services/_approval-queue/Approva
 import { requestDetailQueryOptions, REQUEST_DETAIL_QUERY_KEY } from '@/_workspace/react-query/hooks/useRegisterRequest'
 
 // Utils
+import { useSelectedUserGroup } from '@/libs/user-group/useSelectedUserGroup'
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
 import { buildRequestStatusFilter } from '@/_workspace/utils/requestStatusFilter'
 import { getAllowedWorkflowTransitionId } from '@/_workspace/utils/requestWorkflow'
 import { ToastMessageError } from '@/components/ToastMessage'
+import AdminViewChip from '@/_workspace/components/workflow/AdminViewChip'
 
 // Types
 import type { FormDataPage } from './validationSchema'
@@ -204,8 +206,10 @@ export default function SearchResult() {
 
   const user = getUserData()
   const empCode = user?.EMPLOYEE_CODE
+  const selectedUserGroup = useSelectedUserGroup()
 
   // ── Server-Side Datasource ────────────────────────────────────────────────
+  // Re-created when the picker's user group changes, so the grid reloads at once (admin view follows the group).
   const datasource = useMemo<IServerSideDatasource>(
     () => ({
       getRows: async (params: IServerSideGetRowsParams) => {
@@ -228,7 +232,8 @@ export default function SearchResult() {
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
-    [empCode, getValues]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedUserGroup: reload the grid when the picker's group changes
+    [empCode, getValues, selectedUserGroup]
   ) // getValues is a stable ref — no need to re-create datasource
 
   // Trigger refresh when Search / Clear button sets isEnableFetching = true
@@ -407,7 +412,7 @@ export default function SearchResult() {
       {/* AG Grid */}
       <Grid item xs={12}>
         <Card>
-          <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} />
+          <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} action={<AdminViewChip />} />
           <CardContent sx={{ p: '24px !important' }}>
             <DxAGgridTable
               columnDefs={colDefs}

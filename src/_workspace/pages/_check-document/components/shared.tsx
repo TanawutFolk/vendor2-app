@@ -68,7 +68,7 @@ export const getMyQueueStepStatus = (
   empCode?: string,
   queueWorkflowStepTypeId?: number | null,
   approvalStepStatusIds?: ApprovalStepStatusMasterIds
-): 'in_progress' | 'approved' | 'rejected' | 'pending' => {
+): 'in_progress' | 'approved' | 'rejected' | 'pending' | 'none' => {
   const directStatusId = getApprovalStepStatusMasterId({
     M_APPROVAL_STEP_STATUS_ID: row?.MY_APPROVAL_STATUS_ID
   })
@@ -93,6 +93,9 @@ export const getMyQueueStepStatus = (
     if (myQueueSteps.some((step: any) => isApprovalStepStatusMaster(step, approvalStepStatusIds.REJECTED)))
       return 'rejected'
   }
+
+  // No step of this user in this queue: a Supplier List Admin looking at someone else's request.
+  if (myQueueSteps.length === 0) return 'none'
 
   return 'pending'
 }

@@ -60,6 +60,14 @@ export default class ApprovalQueueServices {
     })
   }
 
+  static adminStatus(data: { EMPCODE: string }): Promise<AxiosResponse<RegisterRequestResponseI<{ IS_ADMIN?: boolean }>>> {
+    return axiosRequest<RegisterRequestResponseI<{ IS_ADMIN?: boolean }>>({
+      url: `${ApprovalQueueAPI.API_ROOT_URL}/adminStatus`,
+      data,
+      method: 'POST'
+    })
+  }
+
   static reassign(data: ApprovalQueuePayload): Promise<AxiosResponse<RegisterRequestResponseI<unknown>>> {
     return axiosRequest<RegisterRequestResponseI<unknown>>({
       url: `${ApprovalQueueAPI.API_ROOT_URL}/reassign`,

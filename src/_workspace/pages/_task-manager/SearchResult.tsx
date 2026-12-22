@@ -24,6 +24,8 @@ import ReassignDialog from '@/_workspace/components/workflow/modal/ReassignDialo
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
 import useDxServerSideGrid from '@/_workspace/hooks/useDxServerSideGrid'
 import { buildRequestStatusFilter } from '@/_workspace/utils/requestStatusFilter'
+import useSupplierAdmin from '@/_workspace/hooks/useSupplierAdmin'
+import AdminViewChip from '@/_workspace/components/workflow/AdminViewChip'
 
 // Types
 import type { FormDataPage } from './validationSchema'
@@ -58,6 +60,7 @@ function SearchResult() {
   const user = getUserData()
   const { getValues, setValue } = useFormContext<FormDataPage>()
   const [dialogRow, setDialogRow] = useState<TaskQueueRow | null>(null)
+  const isSupplierAdmin = useSupplierAdmin()
 
   const { savedGridState, handleGridReady, handleStateUpdated, refreshServerSide } = useDxServerSideGrid({
     getValues,
@@ -172,6 +175,24 @@ function SearchResult() {
         }
       },
       { field: 'CURRENT_STEP_NAME', headerName: 'Current Step', flex: 1.2, minWidth: 220 },
+      {
+        field: 'CURRENT_HOLDER_EMPCODE',
+        headerName: 'Current Holder',
+        width: 150,
+        headerTooltip: 'Who the current step waits for: the PO PIC on PIC steps, otherwise the step approver'
+      },
+      {
+        field: 'CURRENT_STEP_ASSIGNED_DATE',
+        headerName: 'Waiting Since',
+        width: 170,
+        valueFormatter: (params: ValueFormatterParams<TaskQueueRow>) => {
+          if (!params.value) return '-'
+          const since = new Date(params.value)
+          const days = Math.max(0, Math.floor((Date.now() - since.getTime()) / 86400000))
+
+          return `${since.toLocaleDateString('th-TH')} (${days} d)`
+        }
+      },
       { field: 'CURRENT_GROUP_NAME', headerName: 'PO PIC Group', flex: 1.1, minWidth: 190 },
       { field: 'CURRENT_OWNER_EMPCODE', headerName: 'PO PIC (assign_to)', width: 170 },
       {
@@ -203,7 +224,7 @@ function SearchResult() {
 
   return (
     <Card>
-      <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} />
+      <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} action={<AdminViewChip />} />
       <CardContent sx={{ p: '24px !important' }}>
         <DxAGgridTable
           columnDefs={colDefs}
@@ -224,6 +245,10 @@ function SearchResult() {
           groupCode={dialogRow?.CURRENT_GROUP_CODE || ''}
           currentEmpCode={dialogRow?.CURRENT_OWNER_EMPCODE || ''}
           updateBy={user?.EMPLOYEE_CODE || 'SYSTEM'}
+          isAdmin={isSupplierAdmin}
+          currentStepName={dialogRow?.CURRENT_STEP_NAME || ''}
+          currentStepActorType={dialogRow?.CURRENT_STEP_ACTOR_TYPE || ''}
+          currentHolderEmpCode={dialogRow?.CURRENT_HOLDER_EMPCODE || ''}
           onClose={() => setDialogRow(null)}
           onSuccess={() => {
             setDialogRow(null)

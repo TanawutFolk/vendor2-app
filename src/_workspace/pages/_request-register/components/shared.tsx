@@ -54,6 +54,8 @@ export const formatActionTypeLabel = (value: unknown) => {
       return 'Edited'
     case 'reassigned_pic':
       return 'Reassigned PIC'
+    case 'reassigned':
+      return 'Reassigned'
     default:
       return toTitleCase(action.replace(/[_-]+/g, ' ')) || 'Updated'
   }
@@ -67,7 +69,7 @@ export const getActionTypeColor = (value: unknown): 'success' | 'error' | 'warni
   if (action === 'approved') return 'success'
   if (action === 'rejected' || action === 'vendor_disagreed') return 'error'
   if (action === 'action_required' || action === 'recheck' || action === 'returned_to_pic') return 'warning'
-  if (action === 'vendor_requested' || action === 'submitted_to_requester_head' || action === 'reassigned_pic')
+  if (action === 'vendor_requested' || action === 'submitted_to_requester_head' || action === 'reassigned_pic' || action === 'reassigned')
     return 'info'
   return 'secondary'
 }

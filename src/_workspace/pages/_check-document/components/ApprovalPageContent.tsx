@@ -13,6 +13,8 @@ import DxAGgridTable from '@/_template/DxAGgridTable'
 
 // Components Imports
 import { useDxContext } from '@/_template/DxContextProvider'
+import AdminViewChip from '@/_workspace/components/workflow/AdminViewChip'
+import useSupplierAdmin from '@/_workspace/hooks/useSupplierAdmin'
 import useDxServerSideGrid from '@/_workspace/hooks/useDxServerSideGrid'
 
 import ActionDialog from '../modal/ActionDialog'
@@ -25,6 +27,7 @@ import ApprovalQueueServices from '@/_workspace/services/_approval-queue/Approva
 import { requestDetailQueryOptions, REQUEST_DETAIL_QUERY_KEY } from '@/_workspace/react-query/hooks/useRegisterRequest'
 
 // Utils
+import { useSelectedUserGroup } from '@/libs/user-group/useSelectedUserGroup'
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
 import { getChipSx, getReadableStatusTone } from '@/_workspace/utils/statusChipStyles'
 import { buildRequestStatusFilter } from '@/_workspace/utils/requestStatusFilter'
@@ -53,7 +56,7 @@ const SearchResultSection = ({
 }: SearchResultSectionProps) => {
   return (
     <Card>
-      <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} />
+      <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} action={<AdminViewChip />} />
       <CardContent sx={{ p: '24px !important' }}>
         <DxAGgridTable
           columnDefs={columnDefs}
@@ -245,6 +248,9 @@ export default function ApprovalPageContent({
   const user = getUserData()
   const empCode = user?.EMPLOYEE_CODE
   const { approvalStepStatusIds } = useWorkflowIdentity()
+  const isSupplierAdmin = useSupplierAdmin()
+  // Grid datasource depends on it: switching group reloads the grid at once (admin view follows the group).
+  const selectedUserGroup = useSelectedUserGroup()
 
   const datasource = useMemo<IServerSideDatasource>(
     () => ({
@@ -279,7 +285,8 @@ export default function ApprovalPageContent({
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
-    [empCode, getValues, queueWorkflowStepTypeId]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedUserGroup: reload the grid when the picker's group changes
+    [empCode, getValues, queueWorkflowStepTypeId, selectedUserGroup]
   )
 
   const openDetailDialog = useCallback((row?: any | null) => {
@@ -361,6 +368,15 @@ export default function ApprovalPageContent({
             return <Chip label='Rejected' size='small' sx={getChipSx(getReadableStatusTone('rejected'))} />
           }
 
+          // Admin view: someone else's request, nothing for this user to do.
+          if (myStepStatus === 'none' && isSupplierAdmin) {
+            return (
+              <Typography variant='caption' color='text.disabled'>
+                -
+              </Typography>
+            )
+          }
+
           return <Chip label='Waiting' size='small' sx={getChipSx(getReadableStatusTone('waiting'))} />
         }
       },
@@ -410,7 +426,7 @@ export default function ApprovalPageContent({
         valueFormatter: (p: any) => (p.value ? new Date(p.value).toLocaleDateString('th-TH') : '-')
       }
     ],
-    [approvalStepStatusIds, empCode, queueWorkflowStepTypeId, openDetailDialog]
+    [approvalStepStatusIds, empCode, queueWorkflowStepTypeId, openDetailDialog, isSupplierAdmin]
   )
 
   const handleActionSuccess = useCallback(() => {

@@ -17,4 +17,8 @@ export type TaskQueueRow = Record<string, unknown> & {
   CURRENT_OWNER_ACTIVE?: boolean | number
   REASSIGN_ENABLED?: boolean | number
   ASSIGNMENT_HEALTH?: string
+  // Current step and who holds it: the PO PIC for PIC steps, otherwise the step's approver.
+  CURRENT_STEP_ACTOR_TYPE?: string
+  CURRENT_HOLDER_EMPCODE?: string
+  CURRENT_STEP_ASSIGNED_DATE?: string
 }

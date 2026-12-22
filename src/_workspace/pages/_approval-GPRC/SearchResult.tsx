@@ -23,6 +23,7 @@ import DxAGgridTable from '@/_template/DxAGgridTable'
 import { useDxContext } from '@/_template/DxContextProvider'
 import { ToastMessageError } from '@/components/ToastMessage'
 import RegisterRequestServices from '@/_workspace/services/_register-request/RegisterRequestServices'
+import { useSelectedUserGroup } from '@/libs/user-group/useSelectedUserGroup'
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
 import { getChipSx, getReadableStatusTone } from '@/_workspace/utils/statusChipStyles'
 import { buildRequestStatusFilter } from '@/_workspace/utils/requestStatusFilter'
@@ -32,6 +33,7 @@ import ConfirmActionDialog from './modal/ConfirmActionDialog'
 import RequestDetailDialog from './modal/RequestDetailDialog'
 import useDxServerSideGrid from '@/_workspace/hooks/useDxServerSideGrid'
 import useWorkflowIdentity from '@/_workspace/hooks/useWorkflowIdentity'
+import AdminViewChip from '@/_workspace/components/workflow/AdminViewChip'
 import type { GprCDialogMode, GprCQueueRow } from './types'
 
 const getRequestId = (row: GprCQueueRow) => Number(row.REQUEST_REGISTER_VENDOR_ID || 0)
@@ -72,6 +74,7 @@ function SearchResult() {
   const { approvalStepStatusIds } = useWorkflowIdentity()
   const user = getUserData()
   const empCode = String(user?.EMPLOYEE_CODE || '').trim()
+  const selectedUserGroup = useSelectedUserGroup()
 
   const [selectedRow, setSelectedRow] = useState<GprCQueueRow | null>(null)
   const [actionRequiredRow, setActionRequiredRow] = useState<GprCQueueRow | null>(null)
@@ -95,6 +98,9 @@ function SearchResult() {
   const detailStepStatusId = Number(detailRow?.M_APPROVAL_STEP_STATUS_ID || 0)
   const detailIsActioned =
     detailStepStatusId > 0 && detailStepStatusId !== approvalStepStatusIds.IN_PROGRESS
+  // A Supplier List Admin also sees other people's steps; only the step's own approver may act on it.
+  const detailApprover = String(detailRow?.APPROVER_EMPCODE || '').trim()
+  const detailIsOthersStep = Boolean(detailApprover) && detailApprover !== empCode
   const detailCanAction =
     Boolean(
       detailRow &&
@@ -102,7 +108,9 @@ function SearchResult() {
           detailRow.REQUEST_VENDOR_GPR_C_FLOWS_ID ||
           detailRow.STEP_CODE ||
           detailRow.STEP_NAME)
-    ) && !detailIsActioned
+    ) &&
+    !detailIsActioned &&
+    !detailIsOthersStep
   const detailStepCode = String(detailRow?.STEP_CODE || '').trim().toUpperCase()
   const detailCanRecheck = detailCanAction && detailStepCode === 'REQUESTER_APPROVER'
   const detailCanActionRequired = detailCanAction
@@ -111,6 +119,7 @@ function SearchResult() {
     refreshServerSide()
   }, [refreshServerSide])
 
+  // Re-created when the picker's user group changes, so the grid reloads at once (admin view follows the group).
   const approvalDatasource = useMemo<IServerSideDatasource>(
     () => ({
       getRows: async params => {
@@ -141,7 +150,8 @@ function SearchResult() {
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
-    [empCode, getValues]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedUserGroup: reload the grid when the picker's group changes
+    [empCode, getValues, selectedUserGroup]
   )
 
   const openDialog = (mode: GprCDialogMode, row: GprCQueueRow) => {
@@ -331,10 +341,7 @@ function SearchResult() {
   return (
     <Stack spacing={3}>
       <Card>
-        <CardHeader
-          title='Search Result'
-          titleTypographyProps={{ variant: 'h5' }}
-        />
+        <CardHeader title='Search Result' titleTypographyProps={{ variant: 'h5' }} action={<AdminViewChip />} />
         <CardContent sx={{ p: '24px !important' }}>
           <DxAGgridTable
             columnDefs={approvalColumnDefs}
