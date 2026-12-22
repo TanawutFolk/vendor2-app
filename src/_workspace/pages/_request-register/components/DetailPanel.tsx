@@ -31,6 +31,7 @@ import { formatFftStatus } from '@/_workspace/utils/fftStatus'
 import { getRequesterEmployeeCode, getRequesterEmployeeName } from '@/_workspace/utils/requesterEmployee'
 import { getChipSx, getReadableStatusTone } from '@/_workspace/utils/statusChipStyles'
 import { DetailCard, EmptyState, ReadOnlyField, RecordCard, SectionHeader } from '@components/detail-view'
+import { mdColumnWidth } from '@components/detail-view/layout'
 import type { DetailPanelProps } from '@/_workspace/types/_request-register/RequestRegisterTypes'
 
 import {
@@ -456,26 +457,30 @@ const DetailPanel = ({
         />
         <DetailCard>
           <Grid container spacing={4}>
-            <Grid item xs={12} sm={6} md={3}>
+            {/* Desktop widths (md+): row 1 = 20 / 20 / 12.5 / 47.5 %, row 2 = 25 / 50 / 25 %. */}
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('20%')}>
               <ReadOnlyField label='Support Product / Process' value={data.SUPPORTPRODUCT_PROCESS} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('20%')}>
               <ReadOnlyField label='Purchase Frequency' value={data.PURCHASE_FREQUENCY} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <ReadOnlyField label='Assigned To (PIC)' value={data.ASSIGN_TO} />
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('12.5%')}>
+              <ReadOnlyField label='PO PIC' value={data.ASSIGN_TO} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('47.5%')}>
+              <ReadOnlyField label='PO PIC Name' value={data.ASSIGN_TO_NAME} />
+            </Grid>
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('25%')}>
+              <ReadOnlyField label='Request By Employee Code' value={getRequesterEmployeeCode(data)} />
+            </Grid>
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('50%')}>
+              <ReadOnlyField label='Request By Employee Name' value={getRequesterEmployeeName(data)} />
+            </Grid>
+            <Grid item xs={12} sm={6} sx={mdColumnWidth('25%')}>
               <ReadOnlyField
                 label='Submitted Date'
                 value={data.CREATE_DATE ? new Date(data.CREATE_DATE).toLocaleDateString('th-TH') : ''}
               />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <ReadOnlyField label='Request By Employee Code' value={getRequesterEmployeeCode(data)} />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <ReadOnlyField label='Request By Employee Name' value={getRequesterEmployeeName(data)} />
             </Grid>
             {data.REQUESTER_REMARK && (
               <Grid item xs={12}>

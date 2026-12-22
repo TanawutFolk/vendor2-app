@@ -18,6 +18,7 @@ import { ToastMessageError } from '@components/ToastMessage'
 import DialogCloseButton from '@components/dialogs/DialogCloseButton'
 import Transition from '@components/TransitionDialog'
 import { DetailCard, ReadOnlyField, RecordCard, SectionHeader } from '@components/detail-view'
+import { mdColumnWidth } from '@components/detail-view/layout'
 import { useQuery } from '@tanstack/react-query'
 import { requestDetailQueryOptions } from '@/_workspace/react-query/hooks/useRegisterRequest'
 import RegisterRequestServices from '@/_workspace/services/_register-request/RegisterRequestServices'
@@ -410,13 +411,19 @@ export default function RequestDetailDialog({
   const requestInfoItems = [
     {
       label: 'Support Product / Process',
-      value: getValue(detail, fallback, 'supportProduct_Process', 'SUPPORTPRODUCT_PROCESS')
+      value: getValue(detail, fallback, 'supportProduct_Process', 'SUPPORTPRODUCT_PROCESS'),
+      width: '20%'
     },
-    { label: 'Purchase Frequency', value: getValue(detail, fallback, 'purchase_frequency', 'PURCHASE_FREQUENCY') },
-    { label: 'Assigned To (PIC)', value: getValue(detail, fallback, 'assign_to', 'ASSIGN_TO') },
-    { label: 'Submitted Date', value: formatDate(getValue(detail, fallback, 'create_date', 'CREATE_DATE')) },
-    { label: 'Request By Employee Code', value: getRequesterEmployeeCode(detail, fallback) },
-    { label: 'Request By Employee Name', value: getRequesterEmployeeName(detail, fallback) }
+    {
+      label: 'Purchase Frequency',
+      value: getValue(detail, fallback, 'purchase_frequency', 'PURCHASE_FREQUENCY'),
+      width: '20%'
+    },
+    { label: 'PO PIC', value: getValue(detail, fallback, 'assign_to', 'ASSIGN_TO'), width: '12.5%' },
+    { label: 'PO PIC Name', value: getValue(detail, fallback, 'assign_to_name', 'ASSIGN_TO_NAME'), width: '47.5%' },
+    { label: 'Request By Employee Code', value: getRequesterEmployeeCode(detail, fallback), width: '25%' },
+    { label: 'Request By Employee Name', value: getRequesterEmployeeName(detail, fallback), width: '50%' },
+    { label: 'Submitted Date', value: formatDate(getValue(detail, fallback, 'create_date', 'CREATE_DATE')), width: '25%' }
   ]
 
   const vendorInfoItems = [
@@ -516,8 +523,9 @@ export default function RequestDetailDialog({
                 <SectionHeader icon='tabler-clipboard-list' title='Request Info' />
                 <DetailCard>
                   <Grid container spacing={4}>
-                    {requestInfoItems.map(({ label, value }) => (
-                      <Grid item xs={12} sm={6} md={3} key={label}>
+                    {/* Desktop widths (md+): row 1 = 20 / 20 / 12.5 / 47.5 %, row 2 = 25 / 50 / 25 %. */}
+                    {requestInfoItems.map(({ label, value, width }) => (
+                      <Grid item xs={12} sm={6} sx={mdColumnWidth(width)} key={label}>
                         <ReadOnlyField label={label} value={value} />
                       </Grid>
                     ))}
