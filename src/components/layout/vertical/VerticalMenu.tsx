@@ -32,7 +32,7 @@ import { useGetMenuMergeUserGroupByUserNameAndApplicationId } from '@/libs/react
 import { VerticalMenuDataType } from '@/types/menuTypes'
 import { MenuI } from '@/types/security-center-system/MenuTypes'
 import { getUserData } from '@/utils/user-profile/userLoginProfile'
-import { useSelectedUserGroup } from '@/libs/user-group/useSelectedUserGroup'
+import { useSelectedUserGroup, useUserGroupsResolved } from '@/libs/user-group/useSelectedUserGroup'
 import menuData from '@_workspace/navigation/verticalMenuData'
 import { useEffect, useState } from 'react'
 
@@ -52,7 +52,8 @@ const RenderExpandIcon = ({ open, transitionDuration }: RenderExpandIconProps) =
   </StyledVerticalNavExpandIcon>
 )
 
-// The security center filters the menu by USER_GROUP_NAME; 'Merge Menu' (or no name) merges all the user's groups.
+// The security center filters the menu by USER_GROUP_NAME. The menu is only asked for once a group is chosen:
+// with no name the security center would merge every group, which this app no longer offers.
 const getUrlParamSearch = (userGroupName: string) =>
   JSON.stringify({
     APPLICATION_ID: `${import.meta.env.VITE_APPLICATION_ID}`,
@@ -85,10 +86,13 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
   // States
   const [sidebarMenuData, setSidebarMenuData] = useState<MenuI[]>([])
   const selectedUserGroup = useSelectedUserGroup()
+  const userGroupsResolved = useUserGroupsResolved()
   const { data, isSuccess, isLoading } = useGetMenuMergeUserGroupByUserNameAndApplicationId(
     getUrlParamSearch(selectedUserGroup),
-    true
+    Boolean(selectedUserGroup)
   )
+  // Still working out which group to show (first visit): keep "Loading..." instead of a Home-only menu.
+  const isWaitingForGroup = !selectedUserGroup && !userGroupsResolved
 
   // Depends on data too: switching to a group whose menu is already cached keeps isSuccess true.
   useEffect(() => {
@@ -186,7 +190,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             onScrollY: container => scrollMenu(container, true)
           })}
     >
-      {isLoading ? (
+      {isLoading || isWaitingForGroup ? (
         <div className='p-4'>Loading...</div>
       ) : (
         <Menu

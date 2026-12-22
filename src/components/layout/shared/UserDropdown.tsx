@@ -35,6 +35,7 @@ import MenuService from '@/services/security-center-system/MenuServices'
 import UserProfileSettingProgramServices from '@/services/common-system/UserProfileSettingProgramServices'
 import {
   MERGE_MENU_GROUP,
+  markUserGroupsResolved,
   setSelectedUserGroup,
   useSelectedUserGroup
 } from '@/libs/user-group/useSelectedUserGroup'
@@ -64,6 +65,7 @@ const UserDropdown = () => {
   const [isOpenModel, setIsOpenModel] = useState(false)
   const [userGroups, setUserGroups] = useState<string[]>([])
   const [userGroupsLoaded, setUserGroupsLoaded] = useState(false)
+  const [savedGroupLoaded, setSavedGroupLoaded] = useState(false)
   const selectedUserGroup = useSelectedUserGroup()
   const pickedUserGroupRef = useRef(false)
 
@@ -76,26 +78,39 @@ const UserDropdown = () => {
     ImageEmployeeFromURL(dataItem?.EMPLOYEE_CODE ?? '', setSmall, setLarge)
   }, [])
 
-  // The user's groups in this application, for the user group picker.
+  // The user's groups that have menus in this application, for the user group picker.
+  // Groups without any menu here (e.g. Employee) are left out: choosing one would show Home only.
   useEffect(() => {
     let active = true
     const dataItem = getUserData()
     const userName = dataItem?.USER_NAME || dataItem?.EMPLOYEE_CODE || ''
 
-    if (!userName) return
+    if (!userName) {
+      markUserGroupsResolved()
+      return
+    }
+
+    const hasMenus = (groupName: string) =>
+      MenuService.getMenuMergeUserGroupByUserNameAndApplicationId(
+        JSON.stringify({ APPLICATION_ID, USER_NAME: userName, USER_GROUP_NAME: groupName })
+      )
+        .then(res => (res?.data?.ResultOnDb ?? []).length > 0)
+        .catch(() => true) // unknown: keep the group rather than hide it
 
     MenuService.getUserGroupByUsernameAndApplication({ USER_NAME: userName, APPLICATION_ID })
-      .then(res => {
-        if (!active) return
+      .then(async res => {
         const groups: { USER_GROUP_NAME?: string }[] = res?.data?.ResultOnDb ?? []
-        const names = groups
-          .map(group => String(group?.USER_GROUP_NAME ?? '').trim())
-          .filter(Boolean)
+        const names = Array.from(new Set(groups.map(group => String(group?.USER_GROUP_NAME ?? '').trim()).filter(Boolean)))
+        const withMenus = await Promise.all(names.map(hasMenus))
 
-        setUserGroups(Array.from(new Set(names)))
+        if (!active) return
+        setUserGroups(names.filter((_, index) => withMenus[index]))
         setUserGroupsLoaded(true)
       })
-      .catch(error => console.error('Load user groups failed:', error))
+      .catch(error => {
+        console.error('Load user groups failed:', error)
+        markUserGroupsResolved()
+      })
 
     return () => {
       active = false
@@ -106,25 +121,31 @@ const UserDropdown = () => {
   useEffect(() => {
     const userId = getUserData()?.USER_ID
 
-    if (!userId) return
+    if (!userId) {
+      setSavedGroupLoaded(true)
+      return
+    }
 
     UserProfileSettingProgramServices.getUserGroupByUserIdAndApplicationId({ USER_ID: `${userId}`, APPLICATION_ID })
       .then(res => {
         const rows = (res as { data?: { ResultOnDb?: Parameters<typeof readSavedUserGroup>[0][] } })?.data?.ResultOnDb
         const saved = readSavedUserGroup(rows?.[0])
 
-        if (saved && !pickedUserGroupRef.current) setSelectedUserGroup(saved)
+        // A saved "Merge Menu" is no longer an option; the check below picks the first group instead.
+        if (saved && saved !== MERGE_MENU_GROUP && !pickedUserGroupRef.current) setSelectedUserGroup(saved)
       })
       .catch(error => console.error('Load saved user group failed:', error))
+      .finally(() => setSavedGroupLoaded(true))
   }, [])
 
-  // A group the user is no longer in falls back to Merge Menu.
+  // No group chosen yet, or one the user is no longer in (or that has no menus here): use the first group.
   useEffect(() => {
-    if (!userGroupsLoaded) return
-    if (selectedUserGroup !== MERGE_MENU_GROUP && !userGroups.includes(selectedUserGroup)) {
-      setSelectedUserGroup(MERGE_MENU_GROUP)
+    if (!userGroupsLoaded || !savedGroupLoaded) return
+    if (userGroups.length > 0 && !userGroups.includes(selectedUserGroup)) {
+      setSelectedUserGroup(userGroups[0])
     }
-  }, [userGroupsLoaded, userGroups, selectedUserGroup])
+    markUserGroupsResolved()
+  }, [userGroupsLoaded, savedGroupLoaded, userGroups, selectedUserGroup])
 
   const handleSelectUserGroup = (group: string) => {
     pickedUserGroupRef.current = true
@@ -246,7 +267,7 @@ const UserDropdown = () => {
                   <Typography variant='caption' color='text.secondary' className='block pli-6 pbs-1'>
                     User group (left menu)
                   </Typography>
-                  {[MERGE_MENU_GROUP, ...userGroups].map(group => (
+                  {userGroups.map(group => (
                     <MenuItem
                       key={group}
                       className='mli-2 gap-3'
@@ -257,7 +278,7 @@ const UserDropdown = () => {
                         className={selectedUserGroup === group ? 'tabler-circle-check' : 'tabler-circle'}
                         style={{ color: selectedUserGroup === group ? 'var(--mui-palette-primary-main)' : undefined }}
                       />
-                      <Typography color='text.primary'>{group === MERGE_MENU_GROUP ? '✨ Merge Menu' : group}</Typography>
+                      <Typography color='text.primary'>{group}</Typography>
                     </MenuItem>
                   ))}
                   <Divider className='mlb-1' />
