@@ -257,7 +257,8 @@ const AddEditForm = ({ open, onClose, onSaved, initialData }: AddEditFormProps) 
       </DialogTitle>
       <DialogContent>
         <Grid className='z-100000000' container spacing={4}>
-          <Grid item xs={12} sm={6}>
+          {/* Employee Code is short: a quarter of the row; Name takes the rest. */}
+          <Grid item xs={12} sm={3}>
             <Controller
               name='empcode'
               control={control}
@@ -284,7 +285,7 @@ const AddEditForm = ({ open, onClose, onSaved, initialData }: AddEditFormProps) 
               )}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12} sm={9}>
             <Controller
               name='empName'
               control={control}
