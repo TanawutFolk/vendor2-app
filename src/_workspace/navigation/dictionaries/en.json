@@ -70,9 +70,9 @@
     "addVendor": "Add Vendor",
     "myrequestHistory": "My Request History",
     "allRequestHistory": "ALL Request History",
-    "taskManager": "Task Manager",
+    "taskManager": "Manage Task",
     "setting": "Setting",
-    "employeeManager": "Employee Manager",
+    "employeeManager": "Manage PIC",
     "poMgrApproval": "PO Mgr Approval",
     "requestRegister": "Request Register",
     "mdApproval": "MD Approval",
@@ -80,7 +80,7 @@
     "poGmApproval": "PO GM Approval",
     "accRegister": "Account Register Vendor Code",
     "approvalGprC": "Approval GPR C",
-    "blackList": "blacklist",
+    "blackList": "Blacklist",
     "reRegister": "Re-Register",
     "approvalFlow": "Approval Flow Setting"
   }
